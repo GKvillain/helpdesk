@@ -4,6 +4,8 @@ import cors from "cors";
 const app = express();
 
 import authRoutes from "./routes/authRoutes.js";
+import { errorMiddleware } from "./middlewares/errorMiddleware.js";
+import ticketRoutes from "./routes/ticketRoutes.js";
 
 app.use(
   cors({
@@ -20,5 +22,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 app.use("/api/auth", authRoutes);
+app.use("/api/tickets", ticketRoutes);
 
+app.use(errorMiddleware);
 export default app;

@@ -9,10 +9,11 @@ const router = express.Router();
 
 // Public Routes
 router.post("/register", validate(registerSchema), register);
-
 router.post("/login", validate(loginSchema), login);
 
 // Protected Routes
 router.get("/me", authMiddleware, getMe);
+
+router.use(authMiddleware);
 
 export default router;

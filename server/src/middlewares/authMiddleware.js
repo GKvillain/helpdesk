@@ -13,7 +13,15 @@ export async function authMiddleware(req, res, next) {
     }
 
     // Extract Token
-    const token = authHeader.split(" ")[1];
+    const parts = authHeader.split(" ");
+
+    if (parts.length !== 2 || !parts[1]) {
+      return res.status(401).json({
+        message: "Invalid authorization format",
+      });
+    }
+
+    const token = parts[1];
 
     // Verify Token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);

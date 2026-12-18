@@ -1,22 +1,63 @@
 import express from "express";
 
+import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { authorize } from "../middlewares/authorizeMiddleware.js";
+import { validate } from "../middlewares/validateMiddleware.js";
+
 import {
-  getAllTickets,
-  getTicketById,
+  createTicketSchema,
+  updateTicketSchema,
+  updateStatusSchema,
+  assignTicketSchema,
+} from "../schemas/ticket.schema.js";
+
+import {
   createTicket,
+  getTickets,
+  getTicketById,
   updateTicket,
   cancelTicket,
+  updateTicketStatus,
+  assignTicket,
 } from "../controllers/ticketController.js";
-import { authMiddleware } from "../middlewares/authMiddleware.js";
-import { authorize } from "../middlewares/roleMiddleware.js";
 
 const router = express.Router();
 
+// Authentication required
 router.use(authMiddleware);
 
-router.get("/", getAllTickets);
+// Create
+router.post(
+  "/",
+  authorize("EMPLOYEE"),
+  validate(createTicketSchema),
+  createTicket,
+);
+
+// Read
+router.get("/", getTickets);
 router.get("/:id", getTicketById);
-router.post("/", authorize("EMPLOYEE"), createTicket);
-router.patch("/:id", authorize("IT_SUPPORT", "ADMIN"), updateTicket);
+
+// Update ticket information
+router.patch("/:id", validate(updateTicketSchema), updateTicket);
+
+// Cancel ticket
 router.patch("/:id/cancel", cancelTicket);
+
+// Update status
+router.patch(
+  "/:id/status",
+  authorize("IT_SUPPORT", "ADMIN"),
+  validate(updateStatusSchema),
+  updateTicketStatus,
+);
+
+// Assign ticket
+router.patch(
+  "/:id/assign",
+  authorize("ADMIN"),
+  validate(assignTicketSchema),
+  assignTicket,
+);
+
 export default router;

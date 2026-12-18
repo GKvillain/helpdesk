@@ -63,16 +63,22 @@ model User {
 }
 
 model Ticket {
-  id          Int            @id @default(autoincrement())
-  title       String         @db.VarChar(200)
-  description String
-  status      TicketStatus   @default(OPEN)
-  priority    TicketPriority @default(MEDIUM)
+  id           Int            @id @default(autoincrement())
+  ticketNumber String         @unique @db.VarChar(30)
 
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
-  resolvedAt DateTime?
-  closedAt   DateTime?
+  title        String         @db.VarChar(200)
+  description  String
+  status       TicketStatus   @default(OPEN)
+  priority     TicketPriority @default(MEDIUM)
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  resolvedAt  DateTime?
+  closedAt    DateTime?
+  cancelledAt DateTime?
 
   creatorId  Int
   assigneeId Int?
@@ -87,9 +93,9 @@ model Ticket {
   @@index([assigneeId, status])
   @@index([status, createdAt])
   @@index([priority, createdAt])
+  @@index([categoryId])
   @@map("tickets")
 }
-
 model Comment {
   id        Int      @id @default(autoincrement())
   body      String
@@ -136,4 +142,14 @@ model Notification {
 
   @@index([userId, isRead, createdAt])
   @@map("notifications")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique @db.VarChar(100)
+  createdAt DateTime @default(now())
+
+  tickets Ticket[]
+
+  @@map("categories")
 }
